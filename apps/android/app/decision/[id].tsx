@@ -332,13 +332,11 @@ export default function DecisionDetail() {
               ) : null}
             </View>
 
-            {/* The title and the impact share the `lead` step; weight carries
-                the hierarchy. The mockups draw the title larger than any step
-                in the scale — reported as a token proposal rather than
-                inlined here. */}
-            <T step="lead" weight="700">
-              {d.glance.title}
-            </T>
+            {/* The title owns the screen, so it takes `display` (24/32/700),
+                the top of the scale; the impact stays on `lead`. Size, not
+                weight alone, carries the hierarchy — the same pairing the web
+                detail uses. */}
+            <T step="display">{d.glance.title}</T>
 
             <View style={{ gap: space[2] }}>
               <Label>Impact</Label>
