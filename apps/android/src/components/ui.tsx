@@ -2,7 +2,7 @@
  * The Phosphor UI kit for the phone.
  *
  * Every screen is built from these. The rules the kit enforces:
- *   - type comes from the five steps in the token scale, never a loose size;
+ *   - type comes from the six steps in the token scale, never a loose size;
  *   - space comes from the 4px scale;
  *   - corners are square (Nod is square, the Android chrome stays round);
  *   - pixel effects are emphasis, not decoration: corner brackets mark a
