@@ -268,6 +268,14 @@ export const tokens = {
       "weight": 400,
       "tracking": 0,
       "case": "none"
+    },
+    "display": {
+      "size": 24,
+      "lineHeight": 32,
+      "weight": 700,
+      "tracking": -0.01,
+      "case": "none",
+      "use": "The top of the scale: the one title that owns a screen, such as the decision detail title. Set in the body font — `font.display` is the separate pixel face for the wordmark, clock and counts."
     }
   },
   "pixel": {

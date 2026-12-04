@@ -40,6 +40,10 @@
   --type-lead-line: 28px;
   --type-lead-weight: 400;
   --type-lead-tracking: 0em;
+  --type-display-size: 24px;
+  --type-display-line: 32px;
+  --type-display-weight: 700;
+  --type-display-tracking: -0.01em;
   --space-0: 0px;
   --space-1: 4px;
   --space-2: 8px;

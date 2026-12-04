@@ -46,7 +46,8 @@ export const pixel = tokens.pixel;
 
 /**
  * The type scale as ready-made React Native text styles. `label` is the
- * uppercase tracked micro-label, `lead` the impact paragraph.
+ * uppercase tracked micro-label, `lead` the impact paragraph, `display` the
+ * one title that owns a screen.
  */
 type TypeStep = keyof typeof tokens.type;
 

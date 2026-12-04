@@ -722,10 +722,10 @@ main:focus {
   --tick: var(--color-red);
 }
 .detail-title {
-  font-size: calc(var(--type-lead-size) + 5px);
-  line-height: 32px;
-  font-weight: var(--type-title-weight);
-  letter-spacing: -0.01em;
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line);
+  font-weight: var(--type-display-weight);
+  letter-spacing: var(--type-display-tracking);
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
