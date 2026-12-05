@@ -27,11 +27,11 @@ Pixel effects mark action and interaction; they are not a default skin.
 
 ## Sources (edit these)
 
-| File              | What                                                                                                                                                                                   |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tokens.json`     | Colour names and two themes, contrast pairs, fonts, type scale, pixel-font scales, 4px spacing grid, borders, radius (always 0), control sizes, motion, emphasis rules, glasses levels |
-| `icons.json`      | 31 original 12x12 pixel icons, plus the 24x24 app icon, drawn as `#`/`.` grids                                                                                                         |
-| `pixel-font.json` | **Nod Pixel 5x7**, an original dot-matrix display face (digits, A–Z, a little punctuation). Display only: never running text                                                           |
+| File              | What                                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tokens.json`     | Colour names and two themes, contrast pairs, fonts, type scale, pixel-font scales, 4px spacing grid, borders, radius (always 0), control sizes, motion, emphasis rules, G2 glasses levels, the RayNeo iO text grid |
+| `icons.json`      | 31 original 12x12 pixel icons, plus the 24x24 app icon, drawn as `#`/`.` grids                                                                                                                                     |
+| `pixel-font.json` | **Nod Pixel 5x7**, an original dot-matrix display face (digits, A–Z, a little punctuation). Display only: never running text                                                                                       |
 
 Then run:
 
@@ -77,3 +77,11 @@ The G2 draws one hue at a few brightness levels, so the glasses use the dark the
 - **Focus** (ring selection): the same 2px outline at level 15 as the web focus ring.
 
 Icons and the pixel font are 1-bit grids, so they draw straight onto the glasses framebuffer (`icons.<name>.rows`, `pixelText()` cells) at integer scales. The level numbers are a starting point: confirm the panel's real bit depth against the Even Hub SDK simulator before relying on more than ~4 distinct levels.
+
+## Glasses (RayNeo iO, 26×7 character cells)
+
+`tokens.glasses.io` is a separate entry and shares nothing with the G2 above: the iO on stock firmware gives a 26-column by 7-row grid of character cells, not a raster, and one brightness, not levels 0–15. Don't read `glasses.level`, `glasses.display`, the pixel font or the icon grids when drawing for the iO — none of them fit a text cell.
+
+What the entry carries: the grid (`grid.cols`, `grid.rows`), the allowed `charset`, the fill character `fill` with its ASCII `fillFallback` (one constant, so a single edit switches every screen if the block glyph fails on device), the clock font's cell metrics (`digit`), the three row zones plus Home's clock and meta columns (`zones`), the 7-character `appNameMaxChars` that row 7 depends on, the `OK`/`BACK` key names, and how urgency, liveness and progress are said without hue (`semantics`).
+
+Hierarchy on this display comes from size in cells, position and blank space — nothing else. The numbers are the accepted design in BYT-778 §8; change them there first, then here.
