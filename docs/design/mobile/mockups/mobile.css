@@ -1,5 +1,17 @@
 /* Mockup-only layout for the Android app screens. Components come from apps/web/public/style.css,
-   values from tokens.css, so the mockups use the real design system. Nothing here ships. */
+   values from tokens.css, so the mockups use the real design system. Nothing here ships.
+
+   Type rule: every rule that styles *Nod's own* text reads a --type-* token. Never a raw px size,
+   and never an override of a style.css rule that already reads one — that is how the mockups came
+   to show a 22/28 detail title while the apps shipped 24/32 (BYT-774). The scale is
+   label 11/16/600 · small 13/20 · body 15/24 · title 17/24/700 · lead 19/28 · display 24/32/700.
+
+   Raw px sizes survive in exactly three places, each marked where it starts, because none of them
+   is Nod UI and none of them may follow Nod's scale:
+     - Android system chrome (status bar, notification shade, heads-up, lock screen) — the OS's type;
+     - the Even G2 preview — a 576x288 green display with its own type;
+     - the gallery chrome in index.html — contact-sheet furniture, not a screen.
+   Phone-frame and device geometry (390x844, battery, QR, touch targets) is also raw on purpose. */
 
 /* tokens.css points at /fonts/ (where nod-core serves them); give the mockups a relative copy. */
 @font-face {
@@ -30,6 +42,7 @@ body.mock {
   font-size: var(--type-body-size);
   line-height: var(--type-body-line);
 }
+/* Android system chrome: status bar and gesture bar. OS type, not Nod's — raw px on purpose. */
 .sysbar {
   flex: none;
   height: 28px;
@@ -91,7 +104,8 @@ body.mock {
 .appbar h1.title {
   margin-right: auto;
   font-size: var(--type-title-size);
-  font-weight: 700;
+  line-height: var(--type-title-line);
+  font-weight: var(--type-title-weight);
 }
 .iconbtn {
   display: inline-grid;
@@ -167,8 +181,9 @@ body.mock {
 .navbadge {
   min-width: 18px;
   padding: 0 4px;
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  /* label's tracking is for uppercase words; a count reads tighter. */
   letter-spacing: 0;
   text-align: center;
   background: var(--color-accent);
@@ -204,14 +219,8 @@ body.mock {
   align-items: flex-start;
   padding: var(--space-3) var(--space-4);
 }
-.card h2 {
-  font-size: 16px;
-  line-height: 22px;
-}
-.card .question {
-  font-size: 14px;
-  line-height: 20px;
-}
+/* .card h2 and .card .question already read title/body in style.css. Nothing to restate here:
+   the card's type on the phone is the card's type on the web. Only the padding differs. */
 .quiet {
   display: flex;
   align-items: center;
@@ -228,14 +237,8 @@ body.mock {
   display: grid;
   gap: var(--space-3);
 }
-.detail-scroll .detail-title {
-  font-size: 22px;
-  line-height: 28px;
-}
-.detail-scroll .impact {
-  font-size: 17px;
-  line-height: 25px;
-}
+/* .detail-title takes display (24/32/700) and .impact takes lead (19/28) from style.css, the same
+   steps apps/android/app/decision/[id].tsx renders. The title owns the screen at any width. */
 .btn.option {
   padding: var(--space-3);
 }
@@ -262,8 +265,8 @@ body.mock {
   border: var(--border-hairline) solid var(--color-amber);
   background: var(--color-amber-deep);
   color: var(--color-amber);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 .callout b {
   display: inline-flex;
@@ -300,12 +303,12 @@ body.mock {
 }
 .list-row small {
   color: var(--color-text-dim);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 .list-row .value {
   color: var(--color-text-dim);
-  font-size: 14px;
+  font-size: var(--type-small-size);
 }
 .list-row .value.ok {
   color: var(--color-accent-ink);
@@ -344,8 +347,8 @@ body.mock {
 }
 .seg span {
   padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
   color: var(--color-text-dim);
 }
 .seg span.on {
@@ -375,8 +378,8 @@ body.mock {
   display: grid;
   grid-template-columns: 28px 1fr;
   gap: var(--space-2);
-  font-size: 15px;
-  line-height: 22px;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
   counter-increment: step;
 }
 .steps li::before {
@@ -386,7 +389,8 @@ body.mock {
   width: 24px;
   height: 24px;
   border: var(--border-hairline) solid var(--color-line-strong);
-  font-size: 12px;
+  font-size: var(--type-label-size);
+  /* label's own 600 reads too soft inside a box this small. */
   font-weight: 700;
 }
 .qr {
@@ -412,7 +416,9 @@ body.mock {
 }
 
 /* System UI: notification shade, heads-up, lock screen. Rounded corners mark Android's own chrome,
-   which is not Nod UI (Nod stays square). */
+   which is not Nod UI (Nod stays square). Everything from here to the glasses preview uses raw px
+   type on purpose: these are the OS's sizes, so Nod's --type-* scale does not apply. The one Nod
+   thing inside a notification is the meter, and that is the shipping component. */
 .wallpaper {
   position: absolute;
   inset: 0;
@@ -575,7 +581,8 @@ body.mock {
   background: var(--color-surface-raised);
 }
 
-/* Glasses preview: what the G2 shows (576x288, one green hue). */
+/* Glasses preview: what the G2 shows (576x288, one green hue). Its own type at its own scale —
+   the G2 renders to a fixed pixel display, not to Nod's phone/web scale, so raw px is correct. */
 .g2 {
   display: grid;
   gap: var(--space-2);
@@ -657,13 +664,15 @@ body.mock {
 .transcript {
   display: grid;
   gap: var(--space-2);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 .transcript p b {
   display: block;
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-label-weight);
+  letter-spacing: var(--type-label-tracking);
   text-transform: uppercase;
   color: var(--color-text-dim);
 }
@@ -688,7 +697,10 @@ body.mock {
   color: var(--color-on-red);
 }
 
-/* ---------------------------------------------------------------- gallery (index.html) */
+/* ---------------------------------------------------------------- gallery (index.html)
+
+   Contact-sheet furniture, not a Nod screen: its own raw px type and literal colors, so it never
+   reads as part of the design system it is presenting. */
 
 .gallery {
   padding: 32px;
@@ -743,14 +755,6 @@ body.mock {
 }
 .phone .decision {
   gap: var(--space-2);
-}
-.phone .decision .detail-title {
-  font-size: 22px;
-  line-height: 28px;
-}
-.phone .decision .impact {
-  font-size: 16px;
-  line-height: 23px;
 }
 .phone .decision > .label {
   margin-top: var(--space-1);
@@ -816,9 +820,14 @@ body.mock {
   background-color: var(--color-surface);
   border-top: var(--border-hairline) solid var(--color-line-strong);
 }
+/* While the sheet is open it is the screen — the detail behind it is scrimmed and inert — so its
+   headline takes display, the same step the detail title it replaced was using. This is the last
+   thing seen before an irreversible send to someone outside, so it is the one that must be read. */
 .sheet h2 {
-  font-size: 20px;
-  line-height: 26px;
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-line);
+  font-weight: var(--type-display-weight);
+  letter-spacing: var(--type-display-tracking);
 }
 .sheet .grab {
   justify-self: center;
@@ -844,7 +853,8 @@ body.mock {
 }
 .stale-card .banner {
   padding: var(--space-2) var(--space-3);
-  font-size: 14px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 .stale-card .row {
   margin-top: 0;
@@ -875,7 +885,7 @@ body.mock {
   --tick: transparent;
 }
 
-/* Shade, heads-up and lock extras. */
+/* Shade, heads-up and lock extras. Android chrome again: raw px type, the OS's sizes. */
 .on-wall {
   position: relative;
 }
@@ -922,7 +932,7 @@ body.mock {
   position: relative;
 }
 
-/* Glasses handoff and call extras. */
+/* Glasses handoff and call extras. These are phone screens, so Nod's scale applies again. */
 .glasses-panel {
   display: grid;
   gap: var(--space-2);
@@ -930,15 +940,19 @@ body.mock {
 .decision.compact {
   gap: var(--space-2);
 }
+/* Handoff screen: the glasses preview is the subject, the decision is a recap, so its title steps
+   down from display to title. A named divergence, not a third size — and its summary line is
+   .question (body), so the 17/15 pair reads as the inbox card it is recapping. */
 .decision.compact .detail-title {
-  font-size: 18px;
-  line-height: 24px;
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line);
 }
 .decision.compact .row {
   margin-top: var(--space-1);
 }
 .banner.handoff {
-  font-size: 14px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 .call .help {
   text-align: center;
@@ -950,8 +964,11 @@ body.mock {
 .confirm .help {
   text-align: left;
 }
+/* Not a modal: one panel among several on the in-call screen, so it takes title, not display. */
 .confirm h2 {
-  font-size: 20px;
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line);
+  font-weight: var(--type-title-weight);
 }
 .round.end .icon {
   transform: rotate(135deg);
@@ -970,8 +987,8 @@ body.mock {
   padding: 0 var(--space-3);
   border: var(--border-hairline) solid var(--color-line-strong);
   color: var(--color-text-dim);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--type-small-size);
+  font-weight: var(--type-label-weight);
 }
 .chip-n {
   color: var(--color-text);
@@ -1008,11 +1025,12 @@ body.mock {
   display: grid;
 }
 .attn-strip b {
-  font-size: 14px;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line);
 }
 .attn-strip small {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
 }
 .attn-go {
   display: inline-flex;
