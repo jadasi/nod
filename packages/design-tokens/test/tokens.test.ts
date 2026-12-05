@@ -78,6 +78,50 @@ describe('illustrations', () => {
   }
 });
 
+describe('glasses: RayNeo iO', () => {
+  const io = tokens.glasses.io;
+  /** `"1-5"` -> `[1, 5]`: the inclusive 1-based span a zone occupies. */
+  const span = (s: string): [number, number] => {
+    const [from, to] = s.split('-').map(Number);
+    expect([from, to]).not.toContain(undefined);
+    return [from as number, to as number];
+  };
+
+  it('is a 26x7 character grid, not the G2 raster', () => {
+    expect(io.grid).toEqual({ cols: 26, rows: 7 });
+    expect(io).not.toHaveProperty('level');
+  });
+
+  it('has one fill character and one fallback, both a single cell wide', () => {
+    expect([...io.fill]).toHaveLength(1);
+    expect([...io.fillFallback]).toHaveLength(1);
+    expect(io.fillFallback).toMatch(/^[\x20-\x7e]$/);
+  });
+
+  it('fits the clock and the meta stack inside 26 columns', () => {
+    // Four digits, a one-column gap inside each pair, and the two-column colon.
+    expect(io.digit.cols * 4 + io.digit.gap * 2 + io.digit.colonCols).toBe(16);
+    const [clockStart, clockEnd] = span(io.zones.home.clock.cols);
+    const [metaStart, metaEnd] = span(io.zones.home.meta.cols);
+    expect(clockStart).toBe(1);
+    expect(clockEnd).toBeGreaterThanOrEqual(io.digit.cols * 4 + io.digit.colonCols);
+    expect(metaStart - clockEnd).toBeGreaterThanOrEqual(2); // a one-column gap reads as a join
+    expect(metaEnd).toBe(io.grid.cols);
+  });
+
+  it('keeps the display, message and action rows inside the grid', () => {
+    const [displayStart, displayEnd] = span(io.zones.display);
+    expect(displayStart).toBe(1);
+    expect(io.zones.home.clock.rows).toBe(io.zones.display);
+    expect(io.zones.message).toBe(displayEnd + 1);
+    expect(io.zones.action).toBe(io.grid.rows);
+  });
+
+  it('caps an app name at what the action row can carry', () => {
+    expect(io.appNameMaxChars).toBe(7);
+  });
+});
+
 describe('pixel font', () => {
   it('has 7-row glyphs of even width', () => {
     for (const [ch, rows] of Object.entries(pixelFont.glyphs)) {
